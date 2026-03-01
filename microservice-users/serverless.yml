@@ -1,5 +1,5 @@
-org: proyectoparcialcloudv4
-app: kambiop2p
+# org: proyectoparcialcloudv4
+# app: kambiop2p
 service: kambiop2p-users
 
 provider:
@@ -103,3 +103,17 @@ resources:
         KeySchema:
           - AttributeName: user_id
             KeyType: HASH
+
+plugins:
+  - serverless-dynamodb-local
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 3001
+    lambdaPort: 3002
+  dynamodb:
+    start:
+      port: 8000
+      inMemory: true
+      migrate: true

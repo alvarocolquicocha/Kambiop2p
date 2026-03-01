@@ -1,0 +1,96 @@
+version: '3.8'
+
+services:
+  # 1. Base de datos DynamoDB Local (Compartida)
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    container_name: kambiop2p-dynamodb
+    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
+    ports:
+      - "8000:8000"
+
+  # 2. Inicializador de tablas
+  init-dynamodb:
+    image: amazon/aws-cli
+    container_name: kambiop2p-init-db
+    environment:
+      AWS_ACCESS_KEY_ID: 'DUMMY'
+      AWS_SECRET_ACCESS_KEY: 'DUMMY'
+      AWS_DEFAULT_REGION: 'us-east-1'
+    volumes:
+      - ./create-tables.sh:/create-tables.sh
+    entrypoint: /bin/sh -c
+    command: "chmod +x /create-tables.sh && /create-tables.sh"
+    depends_on:
+      - dynamodb
+
+  # 3. Microservicios del Backend
+  users:
+    build:
+      context: ./microservice-users
+      dockerfile: ../Dockerfile.backend
+    container_name: kambiop2p-users
+    environment:
+      - IS_OFFLINE=true
+      - DYNAMODB_ENDPOINT=http://dynamodb:8000
+    command: >
+      sh -c "npx serverless offline start --host 0.0.0.0 --httpPort 3001 --lambdaPort 3002"
+    depends_on:
+      init-dynamodb:
+        condition: service_completed_successfully
+
+  market:
+    build:
+      context: ./microservice-market
+      dockerfile: ../Dockerfile.backend
+    container_name: kambiop2p-market
+    environment:
+      - IS_OFFLINE=true
+      - DYNAMODB_ENDPOINT=http://dynamodb:8000
+    command: >
+      sh -c "npx serverless offline start --host 0.0.0.0 --httpPort 3003 --lambdaPort 3004"
+    depends_on:
+      init-dynamodb:
+        condition: service_completed_successfully
+
+  transactions:
+    build:
+      context: ./microservice-transactions
+      dockerfile: ../Dockerfile.backend
+    container_name: kambiop2p-transactions
+    environment:
+      - IS_OFFLINE=true
+      - DYNAMODB_ENDPOINT=http://dynamodb:8000
+    command: >
+      sh -c "npx serverless offline start --host 0.0.0.0 --httpPort 3005 --lambdaPort 3006"
+    depends_on:
+      init-dynamodb:
+        condition: service_completed_successfully
+
+  disputes:
+    build:
+      context: ./microservice-disputes
+      dockerfile: ../Dockerfile.backend
+    container_name: kambiop2p-disputes
+    environment:
+      - IS_OFFLINE=true
+      - DYNAMODB_ENDPOINT=http://dynamodb:8000
+    command: >
+      sh -c "npx serverless offline start --host 0.0.0.0 --httpPort 3007 --lambdaPort 3008"
+    depends_on:
+      init-dynamodb:
+        condition: service_completed_successfully
+
+  # 4. Frontend y Proxy Nginx
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kambiop2p-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - users
+      - market
+      - transactions
+      - disputes

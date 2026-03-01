@@ -1,5 +1,5 @@
-org: proyectoparcialcloudv4
-app: kambiop2p
+# org: proyectoparcialcloudv4
+# app: kambiop2p
 service: kambiop2p-transactions
 
 provider:
@@ -122,3 +122,17 @@ resources:
                 KeyType: HASH
             Projection:
               ProjectionType: ALL
+
+plugins:
+  - serverless-dynamodb-local
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 3005
+    lambdaPort: 3006
+  dynamodb:
+    start:
+      port: 8000
+      inMemory: true
+      migrate: true

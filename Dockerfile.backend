@@ -1,0 +1,9 @@
+FROM nikolaik/python-nodejs:python3.9-nodejs18
+
+WORKDIR /app
+
+# Ensure we install the required tools globally so any mapped volume can use them
+RUN npm install -g serverless serverless-offline serverless-dynamodb-local
+
+# The entrypoint will simply stall if needed, but we typically override command in docker-compose
+CMD ["echo", "Ready"]

@@ -1,5 +1,5 @@
-org: proyectoparcialcloudv4
-app: kambiop2p
+# org: proyectoparcialcloudv4
+# app: kambiop2p
 service: kambiop2p-frontend
 
 provider:
@@ -14,7 +14,7 @@ custom:
   siteName: kambiop2p-frontend-${self:provider.stage}
   s3Sync:
     - bucketName: ${self:custom.siteName}
-      localDir: src
+      localDir: build
 
 resources:
   Resources:
@@ -35,7 +35,7 @@ resources:
       Type: AWS::S3::BucketPolicy
       Properties:
         Bucket:
-          Ref: ${self:custom.siteName}
+          Ref: WebsiteBucket
         PolicyDocument:
           Statement:
             - Sid: PublicReadGetObject

@@ -1,4 +1,4 @@
-import disputesApi from './api';
+import { disputesApi } from './api';
 
 export const disputeService = {
   openDispute: async (tradeId, reason, evidence) => {
@@ -8,7 +8,7 @@ export const disputeService = {
     if (evidence) {
       formData.append('evidence', evidence);
     }
-    
+
     const response = await disputesApi.post('/disputes/open', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',

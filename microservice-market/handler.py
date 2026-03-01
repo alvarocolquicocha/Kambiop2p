@@ -6,7 +6,10 @@ from datetime import datetime
 from decimal import Decimal
 import requests
 
-dynamodb = boto3.resource('dynamodb')
+if os.environ.get('IS_OFFLINE'):
+    dynamodb = boto3.resource('dynamodb', region_name='localhost', endpoint_url=os.environ.get('DYNAMODB_ENDPOINT', 'http://localhost:8000'))
+else:
+    dynamodb = boto3.resource('dynamodb')
 offers_table = dynamodb.Table(os.environ.get('OFFERS_TABLE', 'kambiop2p-offers'))
 external_rates_table = dynamodb.Table(os.environ.get('EXTERNAL_RATES_TABLE', 'kambiop2p-external-rates'))
 

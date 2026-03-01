@@ -5,7 +5,10 @@ import os
 from datetime import datetime
 from decimal import Decimal
 
-dynamodb = boto3.resource('dynamodb')
+if os.environ.get('IS_OFFLINE'):
+    dynamodb = boto3.resource('dynamodb', region_name='localhost', endpoint_url=os.environ.get('DYNAMODB_ENDPOINT', 'http://localhost:8000'))
+else:
+    dynamodb = boto3.resource('dynamodb')
 disputes_table = dynamodb.Table(os.environ.get('DISPUTES_TABLE', 'kambiop2p-disputes'))
 trades_table = dynamodb.Table(os.environ.get('TRADES_TABLE', 'kambiop2p-trades'))
 
