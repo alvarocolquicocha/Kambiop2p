@@ -15,12 +15,8 @@ export const authService = {
     return response.data;
   },
 
-  verifyIdentity: async (formData) => {
-    const response = await usersApi.post('/user/verify-identity', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+  verifyIdentity: async (data) => {
+    const response = await usersApi.post('/user/verify-identity', data);
     return response.data;
   },
 

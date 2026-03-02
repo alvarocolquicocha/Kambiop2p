@@ -8,7 +8,7 @@ function Register({ setAuth }) {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -93,20 +93,20 @@ function Register({ setAuth }) {
         password: formData.password,
       };
       const registerResponse = await authService.register(registerData);
-      
+
       localStorage.setItem('token', registerResponse.token);
       localStorage.setItem('userId', registerResponse.userId);
 
-      // Step 2: Verify identity
-      const verifyFormData = new FormData();
-      verifyFormData.append('dni', formData.dni);
-      verifyFormData.append('fullName', formData.fullName);
-      verifyFormData.append('birthDate', formData.birthDate);
-      verifyFormData.append('phone', formData.phone);
-      verifyFormData.append('idDocument', formData.idDocument);
-      verifyFormData.append('selfie', formData.selfie);
+      // Step 2: Verify identity (send as JSON, backend doesn't support multipart)
+      const verifyData = {
+        userId: registerResponse.userId,
+        dni: formData.dni,
+        fullName: formData.fullName,
+        birthDate: formData.birthDate,
+        phone: formData.phone,
+      };
 
-      await authService.verifyIdentity(verifyFormData);
+      await authService.verifyIdentity(verifyData);
 
       setAuth(true);
       navigate('/market');
@@ -142,7 +142,7 @@ function Register({ setAuth }) {
           {step === 1 && (
             <div className="form-step">
               <h3>Información de Cuenta</h3>
-              
+
               <div className="form-group">
                 <label>Email</label>
                 <input
@@ -188,7 +188,7 @@ function Register({ setAuth }) {
           {step === 2 && (
             <div className="form-step">
               <h3>Información Personal</h3>
-              
+
               <div className="form-group">
                 <label>DNI</label>
                 <input

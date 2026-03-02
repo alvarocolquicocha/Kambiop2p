@@ -147,15 +147,22 @@ def verify_identity(event, context):
         
         profiles_table.put_item(Item=profile_item)
         
-        # Update user status
-        users_table.update_item(
-            Key={'id': user_id},
-            UpdateExpression='SET #status = :status',
-            ExpressionAttributeNames={'#status': 'status'},
-            ExpressionAttributeValues={
-                ':status': 'ACTIVE' if is_verified else 'PENDING_VERIFICATION'
-            }
+        # Update user status - Users table uses email as primary key,
+        # so we need to find the user's email first via GSI
+        user_query = users_table.scan(
+            FilterExpression='id = :user_id',
+            ExpressionAttributeValues={':user_id': user_id}
         )
+        if user_query['Items']:
+            user_email = user_query['Items'][0]['email']
+            users_table.update_item(
+                Key={'email': user_email},
+                UpdateExpression='SET #status = :status',
+                ExpressionAttributeNames={'#status': 'status'},
+                ExpressionAttributeValues={
+                    ':status': 'ACTIVE' if is_verified else 'PENDING_VERIFICATION'
+                }
+            )
         
         return response(200, {
             'message': 'Identity verification submitted',
