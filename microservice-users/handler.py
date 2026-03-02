@@ -35,6 +35,7 @@ def register(event, context):
         body = json.loads(event['body'])
         email = body.get('email')
         password = body.get('password')
+        full_name = body.get('fullName', '')
         
         if not email or not password:
             return response(400, {'message': 'Email and password are required'})
@@ -52,11 +53,20 @@ def register(event, context):
             'id': user_id,
             'email': email,
             'password_hash': password_hash,
-            'status': 'PENDING_VERIFICATION',
+            'status': 'ACTIVE',
             'createdAt': datetime.utcnow().isoformat()
         }
         
         users_table.put_item(Item=user_item)
+        
+        # Create profile with name
+        profile_item = {
+            'user_id': user_id,
+            'full_name': full_name,
+            'is_verified': True,
+            'verifiedAt': datetime.utcnow().isoformat()
+        }
+        profiles_table.put_item(Item=profile_item)
         
         # Initialize reputation
         reputation_table.put_item(Item={

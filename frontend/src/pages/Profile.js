@@ -67,11 +67,7 @@ function Profile() {
             <div className="profile-info">
               <h2>{profile?.fullName || 'Usuario'}</h2>
               <p className="email">{profile?.email}</p>
-              {profile?.isVerified ? (
-                <span className="verified-badge">✓ Verificado</span>
-              ) : (
-                <span className="unverified-badge">⏳ Pendiente de verificación</span>
-              )}
+              <span className="verified-badge">✓ Activo</span>
             </div>
           </div>
 
@@ -89,8 +85,8 @@ function Profile() {
             <div className="stat-item">
               <div className="stat-label">Miembro desde</div>
               <div className="stat-value">
-                {profile?.createdAt 
-                  ? new Date(profile.createdAt).toLocaleDateString() 
+                {profile?.createdAt
+                  ? new Date(profile.createdAt).toLocaleDateString()
                   : 'N/A'}
               </div>
             </div>
@@ -100,32 +96,17 @@ function Profile() {
             <h3>Información Personal</h3>
             <div className="details-grid">
               <div className="detail-row">
-                <span className="detail-label">DNI:</span>
-                <span className="detail-value">{profile?.dni || 'No registrado'}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label">Fecha de Nacimiento:</span>
-                <span className="detail-value">
-                  {profile?.birthDate 
-                    ? new Date(profile.birthDate).toLocaleDateString() 
-                    : 'No registrado'}
-                </span>
+                <span className="detail-label">Email:</span>
+                <span className="detail-value">{profile?.email || 'No registrado'}</span>
               </div>
               <div className="detail-row">
                 <span className="detail-label">Estado:</span>
                 <span className="detail-value">
-                  {profile?.status === 'ACTIVE' ? 'Activo' : profile?.status || 'Pendiente'}
+                  {profile?.status === 'ACTIVE' ? 'Activo' : profile?.status || 'Activo'}
                 </span>
               </div>
             </div>
           </div>
-
-          {!profile?.isVerified && (
-            <div className="alert alert-info">
-              <p>📋 Tu cuenta está en proceso de verificación</p>
-              <p>Recibirás una notificación cuando se complete el proceso</p>
-            </div>
-          )}
         </div>
 
         <div className="actions-card card">
